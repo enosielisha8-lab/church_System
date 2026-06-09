@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Services</title>
+</head>
+<body>
+
+<h2>🏛️ Church Services</h2>
+
+<form id="serviceForm">
+    Service Name: <input type="text" id="service_name"><br><br>
+    Date: <input type="date" id="service_date"><br><br>
+    Time: <input type="time" id="service_time"><br><br>
+    Preacher: <input type="text" id="preacher"><br><br>
+
+    <button type="submit">Add Service</button>
+</form>
+
+<p id="msg"></p>
+
+<hr>
+
+<div id="servicesTable"></div>
+
+<script>
+document.getElementById("serviceForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let data = new FormData();
+    data.append("service_name", service_name.value);
+    data.append("service_date", service_date.value);
+    data.append("service_time", service_time.value);
+    data.append("preacher", preacher.value);
+
+    fetch("add_service.php", {
+        method: "POST",
+        body: data
+    })
+    .then(res => res.text())
+    .then(res => {
+        msg.innerHTML = res;
+        loadServices();
+    });
+});
+
+function loadServices(){
+    fetch("fetch_services.php")
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("servicesTable").innerHTML = data;
+    });
+}
+
+loadServices();
+</script>
+
+</body>
+</html>

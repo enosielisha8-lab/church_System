@@ -1,0 +1,40 @@
+body{
+    background-color: lightblue;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+button{
+    background-color: blue;
+}
+
+.formdiv{
+}
+
+.formdiv form{
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    margin: 10px;
+    background-color: white;
+    border-radius: 13px;
+}
+
+.formdiv input{
+    width: 85%;
+    font-size: 20px;
+    margin: 10px;
+    border-radius: 13px;
+}
+
+.formdiv button{
+    width: 55%;
+    font-size: 20px;
+    margin-bottom: 20px;
+    border-radius: 13px;
+
+}

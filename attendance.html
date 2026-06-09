@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance</title>
+</head>
+<body>
+
+<h2>📅 Mark Attendance</h2>
+
+<!-- MEMBER ID -->
+Member ID: <input type="number" id="member_id"><br><br>
+
+<!-- SERVICE ID -->
+Service ID: <input type="number" id="service_id"><br><br>
+
+Status:
+<select id="status">
+    <option>Present</option>
+    <option>Absent</option>
+</select><br><br>
+
+<button onclick="markAttendance()">Save Attendance</button>
+
+<p id="msg"></p>
+
+<hr>
+
+<h3>Attendance Records</h3>
+<div id="table"></div>
+
+<script>
+
+function markAttendance(){
+    let data = new FormData();
+    data.append("member_id", member_id.value);
+    data.append("service_id", service_id.value);
+    data.append("status", status.value);
+
+    fetch("mark_attendance.php", {
+        method: "POST",
+        body: data
+    })
+    .then(res => res.text())
+    .then(res => {
+        msg.innerHTML = res;
+        loadAttendance();
+    });
+}
+
+function loadAttendance(){
+    fetch("fetch_attendance.php")
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("table").innerHTML = data;
+    });
+}
+
+loadAttendance();
+
+</script>
+
+</body>
+</html>

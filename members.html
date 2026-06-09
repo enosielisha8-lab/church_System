@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Members System</title>
+    <link rel="stylesheet" href="memberscss2.css">
+    <style>
+    
+        table { width: 100%; margin-top: 20px; }
+        th { background: #333; color: white; }
+        td, th { padding: 10px; text-align: center; }
+        #editBox {
+            display:none;
+            background:#f4f4f4;
+            padding:20px;
+            margin-top:20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Church Members System</h1>
+
+<!-- SEARCH -->
+<input type="text" id="search" placeholder="Search member..." onkeyup="searchMembers()">
+
+<!-- ADD FORM -->
+<h3>Add Member</h3>
+<form id="memberForm">
+    <input type="text" id="fullname" placeholder="Full Name"><br><br>
+    <input type="text" id="phone" placeholder="Phone"><br><br>
+
+    <select id="gender">
+        <option>Male</option>
+        <option>Female</option>
+    </select><br><br>
+
+    <input type="date" id="date_of_joining"><br><br>
+
+    <button type="submit">Add Member</button>
+</form>
+
+<p id="msg"></p>
+
+<!-- EDIT BOX -->
+<div id="editBox">
+    <h3>Edit Member</h3>
+    <input type="hidden" id="edit_id">
+
+    <input type="text" id="edit_name"><br><br>
+    <input type="text" id="edit_phone"><br><br>
+
+    <select id="edit_gender">
+        <option>Male</option>
+        <option>Female</option>
+    </select><br><br>
+
+    <input type="date" id="edit_date"><br><br>
+
+    <button onclick="updateMember()">Update</button>
+</div>
+
+<hr>
+
+<div id="table"></div>
+
+<script>
+
+// LOAD MEMBERS
+function loadMembers(){
+    fetch("fetch_members.php")
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("table").innerHTML = data;
+    });
+}
+
+// ADD MEMBER
+document.getElementById("memberForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let data = new FormData();
+    data.append("fullname", fullname.value);
+    data.append("phone", phone.value);
+    data.append("gender", gender.value);
+    data.append("date_of_joining", date_of_joining.value);
+
+    fetch("add_member.php", {
+        method: "POST",
+        body: data
+    })
+    .then(res => res.text())
+    .then(res => {
+        msg.innerHTML = res;
+        loadMembers();
+    });
+});
+
+// DELETE
+function deleteMember(id){
+    let data = new FormData();
+    data.append("id", id);
+
+    fetch("delete_member.php", {
+        method: "POST",
+        body: data
+    })
+    .then(res => res.text())
+    .then(res => {
+        alert(res);
+        loadMembers();
+    });
+}
+
+// SEARCH
+function searchMembers(){
+    let keyword = document.getElementById("search").value;
+
+    if(keyword === ""){
+        loadMembers();
+        return;
+    }
+
+    fetch("search_members.php?keyword=" + keyword)
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("table").innerHTML = data;
+    });
+}
+
+// OPEN EDIT
+function editMember(id){
+    fetch("get_member.php?id=" + id)
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("editBox").style.display = "block";
+
+        edit_id.value = data.id;
+        edit_name.value = data.fullname;
+        edit_phone.value = data.phone;
+        edit_gender.value = data.gender;
+        edit_date.value = data.date_of_joining;
+    });
+}
+
+// UPDATE MEMBER
+function updateMember(){
+    let data = new FormData();
+    data.append("id", edit_id.value);
+    data.append("fullname", edit_name.value);
+    data.append("phone", edit_phone.value);
+    data.append("gender", edit_gender.value);
+    data.append("date_of_joining", edit_date.value);
+
+    fetch("update_member.php", {
+        method: "POST",
+        body: data
+    })
+    .then(res => res.text())
+    .then(res => {
+        alert(res);
+        document.getElementById("editBox").style.display = "none";
+        loadMembers();
+    });
+}
+
+loadMembers();
+</script>
+
+</body>
+</html>

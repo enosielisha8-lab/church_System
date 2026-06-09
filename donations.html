@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Donations System</title>
+</head>
+<body>
+
+<h2>💰 Church Donations</h2>
+
+<!-- FORM -->
+<form id="donForm">
+    Member ID: <input type="number" id="member_id"><br><br>
+
+    Amount: <input type="number" id="amount"><br><br>
+
+    Type:
+    <select id="donation_type">
+        <option>Tithe</option>
+        <option>Offering</option>
+        <option>Other</option>
+    </select><br><br>
+
+    Date: <input type="date" id="donation_date"><br><br>
+
+    <button type="submit">Add Donation</button>
+</form>
+
+<p id="msg"></p>
+
+<hr>
+
+<h3>Total Donations: <span id="total"></span></h3>
+
+<h3>Donation List</h3>
+<div id="table"></div>
+
+<script>
+
+// ADD DONATION
+document.getElementById("donForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let data = new FormData();
+    data.append("member_id", member_id.value);
+    data.append("amount", amount.value);
+    data.append("donation_type", donation_type.value);
+    data.append("donation_date", donation_date.value);
+
+    fetch("add_donation.php", {
+        method: "POST",
+        body: data
+    })
+    .then(res => res.text())
+    .then(res => {
+        msg.innerHTML = res;
+        loadDonations();
+        loadTotal();
+    });
+});
+
+// LOAD DONATIONS
+function loadDonations(){
+    fetch("fetch_donations.php")
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("table").innerHTML = data;
+    });
+}
+
+// LOAD TOTAL
+function loadTotal(){
+    fetch("total_donations.php")
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("total").innerHTML = data;
+    });
+}
+
+loadDonations();
+loadTotal();
+
+</script>
+
+</body>
+</html>
